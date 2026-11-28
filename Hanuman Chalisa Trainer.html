@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hanuman Chalisa Trainer</title>
+<style>
+:root{--bg:#eef1f6;--fg:#1b2238;--mut:#5d6785;--card:#fff;--line:#d3d9e6;--ac:#e8a62b;--acfg:#1b2238;--blank:#dfe5f2;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1424;--fg:#e9ecf6;--mut:#98a2c3;--card:#182038;--line:#2b3555;--ac:#f0b948;--acfg:#10162a;--blank:#263154;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1424;--fg:#e9ecf6;--mut:#98a2c3;--card:#182038;--line:#2b3555;--ac:#f0b948;--acfg:#10162a;--blank:#263154;color-scheme:dark}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif}
+#app{max-width:620px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:4px 0 12px}
+select,button{font:inherit;font-family:system-ui,sans-serif;font-size:.95rem;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+select{width:100%}
+button{cursor:pointer}
+button.on,button.pri{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:600}
+.tabs,.ctl{display:flex;gap:8px;margin:10px 0;align-items:center;flex-wrap:wrap}
+.tabs button{flex:1}
+.ctl label{display:flex;gap:8px;align-items:center;font-family:system-ui,sans-serif;font-size:.9rem;color:var(--mut)}
+.v,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.card{min-height:170px;cursor:pointer}
+.lb{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--mut);margin-bottom:6px}
+.r{font-size:1.25rem;line-height:1.65;margin:4px 0}
+.g{font-family:system-ui,sans-serif;font-size:.95rem;line-height:1.5;color:var(--mut);margin:8px 0 0}
+.cue{font-size:1.05rem;margin:10px 0}
+.tip{font-family:system-ui,sans-serif;font-size:.88rem;color:var(--mut)}
+.w{background:var(--blank);border-radius:4px;padding:0 4px;cursor:pointer;letter-spacing:.06em}
+.w.open{background:transparent;color:var(--fg);font-weight:700;padding:0;letter-spacing:0;border-bottom:2px solid var(--ac)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style></head><body><div id="app"></div>
+<script>
+const D=[
+"Shri guru charan saroj raj, nij man mukur sudhari|Barnau raghubar bimal jasu, jo dayaku phal chari|Guru ke charan-raj se man ka darpan saaf karke Ram ka yash gaata hoon, jo chaaron phal deta hai.",
+"Buddhiheen tanu jaanike, sumiro pavan kumar|Bal buddhi vidya dehu mohi, harahu kalesh vikar|Khud ko buddhiheen jaan Pavan-putra ko yaad karta hoon; bal, buddhi, vidya do, kalesh-vikar hari.",
+"Jai hanuman gyan gun sagar|Jai kapis tihun lok ujagar|Gyan aur gunon ke sagar Hanuman ki jai; teeno lokon ko roshan karne wale vanar-raj ki jai.",
+"Ram doot atulit bal dhama|Anjani putra pavan sut nama|Ram ke doot, atulit bal ke dhaam; Anjani-putra, naam Pavan-sut.",
+"Mahabir bikram bajrangi|Kumati nivar sumati ke sangi|Mahaveer, vikram, Bajrangi; kumati hatate, sumati walon ke saathi.",
+"Kanchan baran biraj subesa|Kanan kundal kunchit kesa|Sone jaisa rang, sundar vesh; kaanon mein kundal, ghunghrale baal.",
+"Hath bajra aur dhvaja biraje|Kandhe moonj janeu sajai|Haath mein vajra aur dhvaja; kandhe par moonj ki janeu.",
+"Shankar suvan kesari nandan|Tej pratap maha jag vandan|Shankar ke ansh, Kesari ke nandan; tej-pratap se jag mein vandaniya.",
+"Vidyavan guni ati chatur|Ram kaj karibe ko aatur|Vidyavan, gunwaan, atyant chatur; Ram ka kaam karne ko aatur.",
+"Prabhu charitra sunibe ko rasiya|Ram lakhan sita man basiya|Prabhu ki katha sunne mein rasik; Ram-Lakhan-Sita ke man mein base.",
+"Sukshma roop dhari siyahi dikhava|Bikat roop dhari lank jarava|Chhota roop leke Sita ko dikhe; vikat roop leke Lanka jalayi.",
+"Bhima roop dhari asur sanhare|Ramchandra ke kaj sanvare|Bhayankar roop se asur maare; Ramchandra ke kaam sanware.",
+"Laye sanjivan lakhan jiyaye|Shri raghuvir harashi ur laye|Sanjeevani laakar Lakhan ko jilaya; Raghuvir ne khush hokar gale lagaya.",
+"Raghupati kinhi bahut badai|Tum mam priya bharat hi sam bhai|Raghupati ne badi badai ki: tum mujhe Bharat jaise priya bhai ho.",
+"Sahas badan tumharo jas gavai|Asa kahi shripati kanth lagavai|Hazaar mukh tumhara yash gaayein, yeh keh Shripati ne gale lagaya.",
+"Sankadik brahmadi munisa|Narad sarad sahit ahisa|Sanakadi, Brahma, muni, Narad, Sarasvati aur Sheshnag bhi.",
+"Yam kuber digpal jahan te|Kabi kobid kahi sake kahan te|Yam, Kuber, digpal; kavi-pandit bhi poora varnan nahi kar sakte.",
+"Tum upkar sugrivahin kinha|Ram milaye rajpad dinha|Sugriv par upkar kiya; Ram se milaya, raajpad dilaya.",
+"Tumharo mantra bibhishan mana|Lankeshwar bhaye sab jag jana|Tumhari salah Vibhishan ne maani; Lankeshwar bane, sab jag jaanta hai.",
+"Yug sahastra jojan par bhanu|Leelyo tahi madhur phal janu|Hazaaron yojan door Surya ko madhur phal samajh kar nigal liya.",
+"Prabhu mudrika meli mukh mahin|Jaladhi langhi gaye acharaj nahin|Prabhu ki mudrika muh mein rakh samudr laangha; isme aashcharya nahi.",
+"Durgam kaj jagat ke jete|Sugam anugraha tumhre tete|Jagat ke jitne kathin kaam, tumhari kripa se saral ho jaate.",
+"Ram duware tum rakhvare|Hot na agya binu paisare|Ram ke dwar ke tum rakhwale; tumhari agya bina pravesh nahi.",
+"Sab sukh lahai tumhari sarna|Tum rakshak kahu ko darna|Tumhari sharan mein sab sukh; tum rakshak ho to darr kaisa.",
+"Aapan tej samharo aapai|Teenon lok hank te kanpai|Apna tej tum hi sambhaalo; teeno lok tumhari hunkar se kaanpte.",
+"Bhoot pishach nikat nahin aavai|Mahabir jab naam sunavai|Bhoot-pishach paas nahi aate jab Mahaveer ka naam sunaya jaye.",
+"Nase rog harai sab peera|Japat nirantar hanumat beera|Rog mitte, peeda harti; nirantar Hanumat-veer ka jaap karne se.",
+"Sankat te hanuman chhudavai|Man kram vachan dhyan jo lavai|Man, karm, vachan se dhyaan lagane wale ko Hanuman sankat se chhudate.",
+"Sab par ram tapasvi raja|Tin ke kaj sakal tum saja|Sab par Ram tapasvi raja; unke saare kaam tumne sanware.",
+"Aur manorath jo koi lavai|Sohi amit jeevan phal pavai|Jo koi aur manorath le aaye, use amit jeevan-phal milta hai.",
+"Charon yug partap tumhara|Hai parsiddh jagat ujiyara|Chaaron yugon mein tumhara pratap; jagat mein prasiddh ujiyaara.",
+"Sadhu sant ke tum rakhware|Asur nikandan ram dulare|Sadhu-sant ke rakhwale; asuron ke naashak, Ram ke dulare.",
+"Ashta siddhi nau nidhi ke data|Asa bar din Janki mata|Ashta siddhi aur nau nidhi ke daata; yeh var Janki Mata ne diya.",
+"Ram rasayan tumhre pasa|Sada raho raghupati ke dasa|Ram-rasayan tumhare paas hai; sada Raghupati ke daas raho.",
+"Tumhare bhajan ram ko pavai|Janam janam ke dukh bisravai|Tumhare bhajan se Ram milte hain; janam-janam ke dukh bhool jaate hain.",
+"Anta kal raghubar pur jai|Jahan janam hari bhakt kahai|Ant samay Raghubar-dham jaate; wahan janm lekar Hari-bhakt kehlate.",
+"Aur devta chitt na dharai|Hanumat sei sarb sukh karai|Doosre devta mein chitt nahi lagta; Hanumat se hi sab sukh milta hai.",
+"Sankat kate mite sab peera|Jo sumirai hanumat balbeera|Sankat kate, peeda mite, jo balveer Hanumat ko yaad kare.",
+"Jai jai jai hanuman gosain|Kripa karahu gurudev ki nain|Jai jai jai Hanuman gosain; gurudev ki tarah kripa karo.",
+"Jo sat bar path kare koi|Chhutahi bandi maha sukh hoi|Jo sau baar path kare, bandhan chhoote aur mahasukh ho.",
+"Jo yah padhe hanuman chalisa|Hoy siddhi sakhi gaureesa|Jo yeh Hanuman Chalisa padhe, use siddhi mile; Gaureesh (Shiv) saakshi hain.",
+"Tulsidas sada hari chera|Keejai nath hriday mah dera|Tulsidas sada Hari ka sevak; Nath, mere hriday mein dera karo.",
+"Pavan tanay sankat harana, mangal murati roop|Ram lakhan sita sahit, hriday basahu sur bhoop|Pavan-putra, sankat harne wale, mangal-murti; Ram-Lakhan-Sita sahit mere hriday mein vaso."
+];
+const V=D.map(s=>s.split("|")),CH=4,NP=Math.ceil(V.length/CH);
+let part=0,mode="learn",lvl=2,hint=true,scope="part",deck=[],flip=false;
+const app=document.getElementById("app");
+const lab=i=>i<2?"Doha "+(i+1):i==V.length-1?"Closing doha":"Chaupai "+(i-1);
+const rng=()=>[part*CH,Math.min(V.length,part*CH+CH)];
+const gap=l=>l.split(" ").map(w=>{const h=lvl>=4||Math.random()<lvl*.25;if(!h)return w;const t=lvl==4?w[0]+"_".repeat(w.length-1):"_".repeat(w.length);return `<span class="w" data-w="${w}">${t}</span>`}).join(" ");
+function mk(){const [a,b]=rng();deck=[];for(let i=scope=="part"?a:0;i<b;i++)deck.push(i);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}flip=false}
+function render(){
+ const [a,b]=rng();
+ let o="";for(let p=0;p<NP;p++){const s=p*CH,e=Math.min(V.length,s+CH)-1;o+=`<option value="${p}"${p==part?" selected":""}>Part ${p+1} of ${NP}: ${lab(s)} to ${lab(e)}</option>`}
+ let h=`<h1>Hanuman Chalisa trainer</h1><select id="ps" aria-label="Part">${o}</select><div class="tabs">${[["learn","Learn"],["gap","Gap-fill"],["cards","Flashcards"]].map(m=>`<button data-m="${m[0]}" class="${m[0]==mode?"on":""}">${m[1]}</button>`).join("")}</div>`;
+ if(mode=="learn"){
+  for(let i=a;i<b;i++)h+=`<div class="v"><div class="lb">${lab(i)}</div><p class="r">${V[i][0]}<br>${V[i][1]}</p><p class="g">${V[i][2]}</p></div>`;
+  h+=`<p class="tip">Read the meaning first, then say each verse aloud three times without looking. Then move to Gap-fill.</p>`;
+ }else if(mode=="gap"){
+  h+=`<div class="ctl"><label>Difficulty <select id="lv">${["25% hidden","50% hidden","75% hidden","First letters only","Everything hidden"].map((t,k)=>`<option value="${k+1}"${k+1==lvl?" selected":""}>${t}</option>`).join("")}</select></label><button id="nb">New blanks</button><button id="ht">${hint?"Hide":"Show"} meaning</button></div><p class="tip">Say the missing word aloud first, then tap it to check.</p>`;
+  for(let i=a;i<b;i++)h+=`<div class="v"><div class="lb">${lab(i)}</div><p class="r">${gap(V[i][0])}<br>${gap(V[i][1])}</p>${hint?`<p class="g">${V[i][2]}</p>`:""}</div>`;
+ }else{
+  h+=`<div class="ctl"><label>Cards from <select id="sc"><option value="part"${scope=="part"?" selected":""}>this part</option><option value="all"${scope=="all"?" selected":""}>part 1 up to here</option></select></label><span class="tip">${deck.length} left</span></div>`;
+  if(!deck.length)h+=`<div class="v"><p class="r">All cards done.</p><button id="rs" class="pri">Go again</button></div>`;
+  else{const i=deck[0],v=V[i],f=v.slice(0,2).map(l=>l.split(" ")[0]+" ...").join(" / ");
+   h+=flip?`<div class="card" id="cd"><div class="lb">${lab(i)}</div><p class="r">${v[0]}<br>${v[1]}</p></div><div class="ctl"><button id="ag">Again</button><button id="ok" class="pri">Got it</button></div>`
+   :`<div class="card" id="cd"><div class="lb">${lab(i)}: recite it from the meaning</div><p class="g">${v[2]}</p><p class="cue">Starts: ${f}</p><p class="tip">Say it aloud, then tap to check.</p></div>`;}
+ }
+ app.innerHTML=h;
+}
+app.addEventListener("click",e=>{
+ const t=e.target.closest("[data-m],.w,#cd,#ok,#ag,#nb,#ht,#rs");if(!t)return;
+ if(t.dataset.m){mode=t.dataset.m;if(mode=="cards")mk();render()}
+ else if(t.classList.contains("w")){t.textContent=t.dataset.w;t.classList.add("open")}
+ else if(t.id=="cd"&&!flip){flip=true;render()}
+ else if(t.id=="ok"){deck.shift();flip=false;render()}
+ else if(t.id=="ag"){const x=deck.shift();deck.splice(Math.min(3,deck.length),0,x);flip=false;render()}
+ else if(t.id=="nb")render();
+ else if(t.id=="ht"){hint=!hint;render()}
+ else if(t.id=="rs"){mk();render()}
+});
+app.addEventListener("change",e=>{
+ const t=e.target;
+ if(t.id=="ps"){part=+t.value;if(mode=="cards")mk()}
+ else if(t.id=="lv")lvl=+t.value;
+ else if(t.id=="sc"){scope=t.value;mk()}
+ render();
+});
+mk();render();
+</script></body></html>
